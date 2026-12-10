@@ -44,6 +44,14 @@ if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
     -D Python3_EXECUTABLE="${BUILD_PREFIX}/bin/python"
     -D Python3_INCLUDE_DIR="$(${BUILD_PREFIX}/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["include"])' | sed "s|${BUILD_PREFIX}|${PREFIX}|")"
   )
+  # makerls turns the meshing rule files into C++ during the build, so it must run on
+  # the build machine: build it for that machine and put it first on PATH, where the
+  # custom commands look for it (CMake does not substitute a cross-compiled target).
+  _CXX_BUILD="${CXX_FOR_BUILD:-}"
+  if [[ -z "${_CXX_BUILD}" || ! -x "$(command -v "${_CXX_BUILD}")" ]]; then
+    if [[ "$(uname -s)" == "Darwin" ]]; then _CXX_BUILD=/usr/bin/clang++; else _CXX_BUILD=g++; fi
+  fi
+  env -u CXXFLAGS -u CPPFLAGS -u LDFLAGS "${_CXX_BUILD}" -O2 -o "${BUILD_PREFIX}/bin/makerls" "${SRC_DIR}/rules/makerlsfile.cpp"
 else
   _CROSS_ARGS=()
 fi
