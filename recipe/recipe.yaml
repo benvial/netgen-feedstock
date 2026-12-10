@@ -48,6 +48,11 @@ requirements:
     - cmake
     - if: build_platform != host_platform and mpi == 'openmpi'
       then: openmpi
+    - if: build_platform != host_platform
+      then:
+        - python
+        - cross-python_${{ host_platform }}
+        - pybind11
   host:
     - occt
     - python

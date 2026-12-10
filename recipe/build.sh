@@ -36,6 +36,18 @@ else
   fi
 fi
 
+# Cross builds cannot run the target Python: CMake gets the cross Python of the
+# build prefix and the target's headers, plus conda's cross-compiling CMAKE_ARGS.
+if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
+  _CROSS_ARGS=(
+    ${CMAKE_ARGS}
+    -D Python3_EXECUTABLE="${BUILD_PREFIX}/bin/python"
+    -D Python3_INCLUDE_DIR="$(${BUILD_PREFIX}/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["include"])' | sed "s|${BUILD_PREFIX}|${PREFIX}|")"
+  )
+else
+  _CROSS_ARGS=()
+fi
+
 # USE_NATIVE_ARCH=OFF and an empty NG_COMPILE_FLAGS keep the baseline SIMD
 # width, which ngsolve must share with netgen.
 cmake -G "Ninja" \
@@ -60,6 +72,7 @@ cmake -G "Ninja" \
       -D Python3_ROOT_DIR="$PREFIX" \
       "${_MPI_ARGS[@]}" \
       "${_RPATH_EXTRA[@]}" \
+      "${_CROSS_ARGS[@]}" \
       ${CMAKE_PLATFORM_FLAGS[@]} \
       ..
 
