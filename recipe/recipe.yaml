@@ -126,6 +126,8 @@ tests:
         NG_TEST_MPI: ${{ mpi }}
       content:
         - python tests/test_netgen.py
+        # the netgen calls of FreeCAD's FEM workbench, with its default parameters
+        - python tests/test_freecad_fem.py
   # 3 ranks: rank 0 holds no elements after Distribute, and 2 ranks give one partition,
   # which skips METIS
   - if: mpi != 'nompi'
