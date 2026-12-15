@@ -26,6 +26,8 @@ source:
     - patches/prism-to-prism15.patch
     # plain NEON for complex FMA when the CPU target lacks FCMA (baseline armv8-a)
     - patches/arm64-fcma-fallback.patch
+    # upstream 6b0399e8: Mesh::ZRefine read freed memory once the element array grew
+    - patches/zrefine-dangling-reference.patch
 
 build:
   number: ${{ build }}
